@@ -1,13 +1,10 @@
 import mongoose from "mongoose";
 
-const MONGODB_URI = process.env.MONGODB_URI;
-
 interface MongooseCache {
   conn: typeof mongoose | null;
   promise: Promise<typeof mongoose> | null;
 }
 
-// Extend globalThis so the cache survives Next.js hot reloads.
 declare global {
   var mongoose: MongooseCache | undefined;
 }
@@ -20,13 +17,13 @@ const cached: MongooseCache = globalThis.mongoose ?? {
 globalThis.mongoose = cached;
 
 export async function connectToDatabase(): Promise<typeof mongoose> {
-  // Return the existing connection if one already exists.
   if (cached.conn) {
     return cached.conn;
   }
 
-  // Reuse an in-progress connection instead of creating another one.
   if (!cached.promise) {
+    const MONGODB_URI = process.env.MONGODB_URI; // read at call time
+
     if (!MONGODB_URI) {
       throw new Error("MONGODB_URI is not defined");
     }
@@ -37,10 +34,9 @@ export async function connectToDatabase(): Promise<typeof mongoose> {
   try {
     cached.conn = await cached.promise;
   } catch (error) {
-    // Reset the promise so a later request can retry the connection.
     cached.promise = null;
     throw error;
   }
 
-  return cached.conn; 
-}
+  return cached.conn;
+} 

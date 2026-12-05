@@ -6,11 +6,13 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "seed": "tsx lib/seed.ts",
     "lint": "eslint"
   },
   "dependencies": {
     "@base-ui/react": "^1.7.0",
     "@gsap/react": "^2.1.2",
+    "@next/env": "^16.5.0",
     "axios": "^1.19.0",
     "class-variance-authority": "^0.7.1",
     "cloudinary": "^2.11.0",
@@ -35,6 +37,7 @@
     "eslint": "^9",
     "eslint-config-next": "16.3.0",
     "tailwindcss": "^4",
+    "tsx": "^4.23.15",
     "typescript": "^5"
   }
 }
