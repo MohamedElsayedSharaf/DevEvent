@@ -1,12 +1,12 @@
 import React from "react";
 import { notFound } from "next/navigation";
 import Image from "next/image";
-import EventCard from "@/components/EventCard";
 import { cacheLife } from "next/cache";
+import EventCard from "@/components/EventCard";
 import { IEvent } from "@/database/event.model";
-import { getSimilarEventsBySlug } from "@/lib/event.action";
+import { getEventBySlug, getSimilarEventsBySlug } from "@/lib/event.action";
 
-const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL;
+// const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL;
 
 const EventDetailItem = ({
   icon,
@@ -47,31 +47,12 @@ const EventTags = ({ tags }: { tags: string[] }) => (
 const EventDetails = async ({ params }: { params: Promise<string> }) => {
   "use cache";
   cacheLife("hours");
+
   const slug = await params;
 
-  let event;
-  try {
-    const request = await fetch(`${BASE_URL}/api/events/${slug}`, {
-      next: { revalidate: 60 },
-    });
 
-    if (!request.ok) {
-      if (request.status === 404) {
-        return notFound();
-      }
-      throw new Error(`Failed to fetch event: ${request.statusText}`);
-    }
-
-    const response = await request.json();
-    event = response.event;
-
-    if (!event) {
-      return notFound();
-    }
-  } catch (error) {
-    console.error("Error fetching event:", error);
-    throw error;
-  }
+  const event = await getEventBySlug(slug);
+  if (!event) return notFound();
 
   const {
     description,
@@ -101,7 +82,7 @@ const EventDetails = async ({ params }: { params: Promise<string> }) => {
       </div>
 
       <div className="details">
-        {/*    Left Side - Event Content */}
+        {/* Left Side - Event Content */}
         <div className="content">
           <Image
             src={image}
@@ -144,7 +125,7 @@ const EventDetails = async ({ params }: { params: Promise<string> }) => {
           <EventTags tags={tags} />
         </div>
 
-        {/*    Right Side - Booking Form */}
+        {/* Right Side - Booking Form */}
         <aside className="booking">
           <div className="signup-card">
             <h2>Book Your Spot</h2>
@@ -164,11 +145,12 @@ const EventDetails = async ({ params }: { params: Promise<string> }) => {
         <div className="events">
           {similarEvents.length > 0 &&
             similarEvents.map((similarEvent: IEvent) => (
-              <EventCard key={similarEvent.id} {...similarEvent} />
+              <EventCard key={similarEvent.slug} event={similarEvent} />
             ))}
         </div>
       </div>
     </section>
   );
 };
+
 export default EventDetails;
